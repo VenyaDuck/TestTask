@@ -84,9 +84,12 @@ export function merge(crm,erp){
     const root=graph.find(i);if(!groups.has(root))groups.set(root,[]);groups.get(root).push(r);
   }
   const clients=[];
+  console.info('Shared contacts:', [...common].sort().join(', '));
   for(const group of groups.values()){
     const latest=group.reduce((a,b)=>(Number.isFinite(b.time)?b.time:-Infinity)>(Number.isFinite(a.time)?a.time:-Infinity)?b:a);
-    clients.push({name:latest.name,phones:unique(group.flatMap(r=>r.phones)).filter(x=>!common.has(x)).sort(),emails:unique(group.flatMap(r=>r.emails)).filter(x=>!common.has(x)).sort(),amount:Number(group.reduce((sum,r)=>sum+r.amount,0).toFixed(10)),sources:unique(group.map(r=>r.source)).sort()});
+    const amount=Number(group.reduce((sum,r)=>sum+r.amount,0).toFixed(10));
+    if(amount<200)continue;
+    clients.push({name:latest.name,phones:unique(group.flatMap(r=>r.phones)).filter(x=>!common.has(x)).sort(),emails:unique(group.flatMap(r=>r.emails)).filter(x=>!common.has(x)).sort(),amount,sources:unique(group.map(r=>r.source)).sort()});
   }
   return {clients,stats:{crm_fetched:crm.length,erp_fetched:erp.length,records_dropped:dropped,duplicates_merged:records.length-groups.size,unique_clients:clients.length}};
 }
